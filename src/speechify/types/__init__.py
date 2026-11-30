@@ -8,6 +8,7 @@ from importlib import import_module
 if typing.TYPE_CHECKING:
     from .audio_output_format import AudioOutputFormat
     from .audio_stream_output_format import AudioStreamOutputFormat
+    from .auto_recharge_status_response import AutoRechargeStatusResponse
     from .billing_entitlements import BillingEntitlements
     from .billing_entitlements_max_llm_model_class import BillingEntitlementsMaxLlmModelClass
     from .consent_challenge import ConsentChallenge
@@ -67,9 +68,17 @@ if typing.TYPE_CHECKING:
     from .webhook_delivery_status import WebhookDeliveryStatus
     from .webhook_endpoint import WebhookEndpoint
     from .webhook_endpoint_delivery import WebhookEndpointDelivery
+    from .workspace_balance import WorkspaceBalance
+    from .workspace_balance_monthly_budget_status import WorkspaceBalanceMonthlyBudgetStatus
+    from .workspace_usage_group import WorkspaceUsageGroup
+    from .workspace_usage_group_product import WorkspaceUsageGroupProduct
+    from .workspace_usage_group_unit import WorkspaceUsageGroupUnit
+    from .workspace_usage_report import WorkspaceUsageReport
+    from .workspace_usage_report_group_by import WorkspaceUsageReportGroupBy
 _dynamic_imports: typing.Dict[str, str] = {
     "AudioOutputFormat": ".audio_output_format",
     "AudioStreamOutputFormat": ".audio_stream_output_format",
+    "AutoRechargeStatusResponse": ".auto_recharge_status_response",
     "BillingEntitlements": ".billing_entitlements",
     "BillingEntitlementsMaxLlmModelClass": ".billing_entitlements_max_llm_model_class",
     "ConsentChallenge": ".consent_challenge",
@@ -127,6 +136,13 @@ _dynamic_imports: typing.Dict[str, str] = {
     "WebhookDeliveryStatus": ".webhook_delivery_status",
     "WebhookEndpoint": ".webhook_endpoint",
     "WebhookEndpointDelivery": ".webhook_endpoint_delivery",
+    "WorkspaceBalance": ".workspace_balance",
+    "WorkspaceBalanceMonthlyBudgetStatus": ".workspace_balance_monthly_budget_status",
+    "WorkspaceUsageGroup": ".workspace_usage_group",
+    "WorkspaceUsageGroupProduct": ".workspace_usage_group_product",
+    "WorkspaceUsageGroupUnit": ".workspace_usage_group_unit",
+    "WorkspaceUsageReport": ".workspace_usage_report",
+    "WorkspaceUsageReportGroupBy": ".workspace_usage_report_group_by",
 }
 
 
@@ -154,6 +170,7 @@ def __dir__():
 __all__ = [
     "AudioOutputFormat",
     "AudioStreamOutputFormat",
+    "AutoRechargeStatusResponse",
     "BillingEntitlements",
     "BillingEntitlementsMaxLlmModelClass",
     "ConsentChallenge",
@@ -211,4 +228,11 @@ __all__ = [
     "WebhookDeliveryStatus",
     "WebhookEndpoint",
     "WebhookEndpointDelivery",
+    "WorkspaceBalance",
+    "WorkspaceBalanceMonthlyBudgetStatus",
+    "WorkspaceUsageGroup",
+    "WorkspaceUsageGroupProduct",
+    "WorkspaceUsageGroupUnit",
+    "WorkspaceUsageReport",
+    "WorkspaceUsageReportGroupBy",
 ]
