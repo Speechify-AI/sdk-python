@@ -12,6 +12,7 @@ from .environment import SpeechifyEnvironment
 
 if typing.TYPE_CHECKING:
     from .audio.client import AsyncAudioClient, AudioClient
+    from .auth.client import AsyncAuthClient, AuthClient
     from .models.client import AsyncModelsClient, ModelsClient
     from .projects.client import AsyncProjectsClient, ProjectsClient
     from .voices.client import AsyncVoicesClient, VoicesClient
@@ -106,6 +107,7 @@ class Speechify:
         )
         self._audio: typing.Optional[AudioClient] = None
         self._models: typing.Optional[ModelsClient] = None
+        self._auth: typing.Optional[AuthClient] = None
         self._voices: typing.Optional[VoicesClient] = None
         self._projects: typing.Optional[ProjectsClient] = None
         self._workspaces: typing.Optional[WorkspacesClient] = None
@@ -126,6 +128,14 @@ class Speechify:
 
             self._models = ModelsClient(client_wrapper=self._client_wrapper)
         return self._models
+
+    @property
+    def auth(self):
+        if self._auth is None:
+            from .auth.client import AuthClient  # noqa: E402
+
+            self._auth = AuthClient(client_wrapper=self._client_wrapper)
+        return self._auth
 
     @property
     def voices(self):
@@ -268,6 +278,7 @@ class AsyncSpeechify:
         )
         self._audio: typing.Optional[AsyncAudioClient] = None
         self._models: typing.Optional[AsyncModelsClient] = None
+        self._auth: typing.Optional[AsyncAuthClient] = None
         self._voices: typing.Optional[AsyncVoicesClient] = None
         self._projects: typing.Optional[AsyncProjectsClient] = None
         self._workspaces: typing.Optional[AsyncWorkspacesClient] = None
@@ -288,6 +299,14 @@ class AsyncSpeechify:
 
             self._models = AsyncModelsClient(client_wrapper=self._client_wrapper)
         return self._models
+
+    @property
+    def auth(self):
+        if self._auth is None:
+            from .auth.client import AsyncAuthClient  # noqa: E402
+
+            self._auth = AsyncAuthClient(client_wrapper=self._client_wrapper)
+        return self._auth
 
     @property
     def voices(self):
