@@ -6,65 +6,71 @@ import typing
 from importlib import import_module
 
 if typing.TYPE_CHECKING:
-    from .audio_stream_input_model import AudioStreamInputModel
-    from .audio_stream_input_output_format import AudioStreamInputOutputFormat
-    from .audio_stream_input_speech_marks import AudioStreamInputSpeechMarks
+    from .audio_dictation_formatting_style import AudioDictationFormattingStyle
+    from .audio_dictation_input_close import AudioDictationInputClose
+    from .audio_dictation_input_close_type import AudioDictationInputCloseType
+    from .audio_dictation_input_format import AudioDictationInputFormat
+    from .audio_dictation_model import AudioDictationModel
+    from .dictation_done import DictationDone
+    from .dictation_done_reason import DictationDoneReason
+    from .dictation_done_type import DictationDoneType
+    from .dictation_error import DictationError
+    from .dictation_error_error import DictationErrorError
+    from .dictation_error_error_code import DictationErrorErrorCode
+    from .dictation_error_type import DictationErrorType
+    from .dictation_partial import DictationPartial
+    from .dictation_partial_chunks_item import DictationPartialChunksItem
+    from .dictation_partial_type import DictationPartialType
+    from .dictation_speech_ended import DictationSpeechEnded
+    from .dictation_speech_ended_type import DictationSpeechEndedType
+    from .dictation_speech_started import DictationSpeechStarted
+    from .dictation_speech_started_type import DictationSpeechStartedType
+    from .dictation_started import DictationStarted
+    from .dictation_started_model import DictationStartedModel
+    from .dictation_started_type import DictationStartedType
     from .get_speech_request_audio_format import GetSpeechRequestAudioFormat
     from .get_speech_request_model import GetSpeechRequestModel
-    from .input_close import InputClose
-    from .input_close_type import InputCloseType
-    from .input_flush import InputFlush
-    from .input_flush_type import InputFlushType
-    from .input_text import InputText
-    from .input_text_type import InputTextType
-    from .session_pronunciations import SessionPronunciations
-    from .session_pronunciations_pronunciations_item import SessionPronunciationsPronunciationsItem
-    from .session_pronunciations_pronunciations_item_alias import SessionPronunciationsPronunciationsItemAlias
-    from .session_pronunciations_pronunciations_item_ipa import SessionPronunciationsPronunciationsItemIpa
-    from .session_pronunciations_type import SessionPronunciationsType
-    from .speech_chunk import SpeechChunk
-    from .speech_chunk_speech_marks_item import SpeechChunkSpeechMarksItem
-    from .speech_chunk_type import SpeechChunkType
-    from .speech_done import SpeechDone
-    from .speech_done_reason import SpeechDoneReason
-    from .speech_done_type import SpeechDoneType
-    from .speech_error import SpeechError
-    from .speech_error_error import SpeechErrorError
-    from .speech_error_error_code import SpeechErrorErrorCode
-    from .speech_error_type import SpeechErrorType
-    from .speech_flushed import SpeechFlushed
-    from .speech_flushed_type import SpeechFlushedType
+    from .input_context import InputContext
+    from .input_context_context import InputContextContext
+    from .input_context_context_field_type import InputContextContextFieldType
+    from .input_context_context_mappings_item import InputContextContextMappingsItem
+    from .input_context_context_visible_text_item import InputContextContextVisibleTextItem
+    from .input_context_context_visible_text_item_element_type import InputContextContextVisibleTextItemElementType
+    from .input_context_type import InputContextType
     from .stream_audio_request_accept import StreamAudioRequestAccept
     from .stream_with_timestamps_audio_request_accept import StreamWithTimestampsAudioRequestAccept
 _dynamic_imports: typing.Dict[str, str] = {
-    "AudioStreamInputModel": ".audio_stream_input_model",
-    "AudioStreamInputOutputFormat": ".audio_stream_input_output_format",
-    "AudioStreamInputSpeechMarks": ".audio_stream_input_speech_marks",
+    "AudioDictationFormattingStyle": ".audio_dictation_formatting_style",
+    "AudioDictationInputClose": ".audio_dictation_input_close",
+    "AudioDictationInputCloseType": ".audio_dictation_input_close_type",
+    "AudioDictationInputFormat": ".audio_dictation_input_format",
+    "AudioDictationModel": ".audio_dictation_model",
+    "DictationDone": ".dictation_done",
+    "DictationDoneReason": ".dictation_done_reason",
+    "DictationDoneType": ".dictation_done_type",
+    "DictationError": ".dictation_error",
+    "DictationErrorError": ".dictation_error_error",
+    "DictationErrorErrorCode": ".dictation_error_error_code",
+    "DictationErrorType": ".dictation_error_type",
+    "DictationPartial": ".dictation_partial",
+    "DictationPartialChunksItem": ".dictation_partial_chunks_item",
+    "DictationPartialType": ".dictation_partial_type",
+    "DictationSpeechEnded": ".dictation_speech_ended",
+    "DictationSpeechEndedType": ".dictation_speech_ended_type",
+    "DictationSpeechStarted": ".dictation_speech_started",
+    "DictationSpeechStartedType": ".dictation_speech_started_type",
+    "DictationStarted": ".dictation_started",
+    "DictationStartedModel": ".dictation_started_model",
+    "DictationStartedType": ".dictation_started_type",
     "GetSpeechRequestAudioFormat": ".get_speech_request_audio_format",
     "GetSpeechRequestModel": ".get_speech_request_model",
-    "InputClose": ".input_close",
-    "InputCloseType": ".input_close_type",
-    "InputFlush": ".input_flush",
-    "InputFlushType": ".input_flush_type",
-    "InputText": ".input_text",
-    "InputTextType": ".input_text_type",
-    "SessionPronunciations": ".session_pronunciations",
-    "SessionPronunciationsPronunciationsItem": ".session_pronunciations_pronunciations_item",
-    "SessionPronunciationsPronunciationsItemAlias": ".session_pronunciations_pronunciations_item_alias",
-    "SessionPronunciationsPronunciationsItemIpa": ".session_pronunciations_pronunciations_item_ipa",
-    "SessionPronunciationsType": ".session_pronunciations_type",
-    "SpeechChunk": ".speech_chunk",
-    "SpeechChunkSpeechMarksItem": ".speech_chunk_speech_marks_item",
-    "SpeechChunkType": ".speech_chunk_type",
-    "SpeechDone": ".speech_done",
-    "SpeechDoneReason": ".speech_done_reason",
-    "SpeechDoneType": ".speech_done_type",
-    "SpeechError": ".speech_error",
-    "SpeechErrorError": ".speech_error_error",
-    "SpeechErrorErrorCode": ".speech_error_error_code",
-    "SpeechErrorType": ".speech_error_type",
-    "SpeechFlushed": ".speech_flushed",
-    "SpeechFlushedType": ".speech_flushed_type",
+    "InputContext": ".input_context",
+    "InputContextContext": ".input_context_context",
+    "InputContextContextFieldType": ".input_context_context_field_type",
+    "InputContextContextMappingsItem": ".input_context_context_mappings_item",
+    "InputContextContextVisibleTextItem": ".input_context_context_visible_text_item",
+    "InputContextContextVisibleTextItemElementType": ".input_context_context_visible_text_item_element_type",
+    "InputContextType": ".input_context_type",
     "StreamAudioRequestAccept": ".stream_audio_request_accept",
     "StreamWithTimestampsAudioRequestAccept": ".stream_with_timestamps_audio_request_accept",
 }
@@ -92,34 +98,37 @@ def __dir__():
 
 
 __all__ = [
-    "AudioStreamInputModel",
-    "AudioStreamInputOutputFormat",
-    "AudioStreamInputSpeechMarks",
+    "AudioDictationFormattingStyle",
+    "AudioDictationInputClose",
+    "AudioDictationInputCloseType",
+    "AudioDictationInputFormat",
+    "AudioDictationModel",
+    "DictationDone",
+    "DictationDoneReason",
+    "DictationDoneType",
+    "DictationError",
+    "DictationErrorError",
+    "DictationErrorErrorCode",
+    "DictationErrorType",
+    "DictationPartial",
+    "DictationPartialChunksItem",
+    "DictationPartialType",
+    "DictationSpeechEnded",
+    "DictationSpeechEndedType",
+    "DictationSpeechStarted",
+    "DictationSpeechStartedType",
+    "DictationStarted",
+    "DictationStartedModel",
+    "DictationStartedType",
     "GetSpeechRequestAudioFormat",
     "GetSpeechRequestModel",
-    "InputClose",
-    "InputCloseType",
-    "InputFlush",
-    "InputFlushType",
-    "InputText",
-    "InputTextType",
-    "SessionPronunciations",
-    "SessionPronunciationsPronunciationsItem",
-    "SessionPronunciationsPronunciationsItemAlias",
-    "SessionPronunciationsPronunciationsItemIpa",
-    "SessionPronunciationsType",
-    "SpeechChunk",
-    "SpeechChunkSpeechMarksItem",
-    "SpeechChunkType",
-    "SpeechDone",
-    "SpeechDoneReason",
-    "SpeechDoneType",
-    "SpeechError",
-    "SpeechErrorError",
-    "SpeechErrorErrorCode",
-    "SpeechErrorType",
-    "SpeechFlushed",
-    "SpeechFlushedType",
+    "InputContext",
+    "InputContextContext",
+    "InputContextContextFieldType",
+    "InputContextContextMappingsItem",
+    "InputContextContextVisibleTextItem",
+    "InputContextContextVisibleTextItemElementType",
+    "InputContextType",
     "StreamAudioRequestAccept",
     "StreamWithTimestampsAudioRequestAccept",
 ]

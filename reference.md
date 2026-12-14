@@ -102,7 +102,7 @@ Please refer to the list of the supported languages and recommendations regardin
 
 **model:** `typing.Optional[GetSpeechRequestModel]` 
 
-Model used for audio synthesis. Defaults to `simba-3.0`, which is streaming-native and multilingual: it officially supports English plus `de-DE`, `es-ES`, `es-MX`, `fr-FR`, `it-IT` and `pt-BR`, and routes each request to its English or its multilingual training based on `language` (falling back to the voice's locale when `language` is omitted). `simba-3.2` is the streaming-native model with the lowest TTFB and richest expressivity; it is English only, so a non-English voice returns 400. `simba-3.5` is the recommended model: streaming-native, covering 48 languages under one id, English included, routed by `language` like `simba-3.0`; every voice works on it, cloned voices included.
+Model used for audio synthesis. Defaults to `simba-3.0`, which is streaming-native and multilingual: it officially supports English plus `de-DE`, `es-ES`, `es-MX`, `fr-FR`, `it-IT` and `pt-BR`, and routes each request to its English or its multilingual training based on `language` (falling back to the voice's locale when `language` is omitted). `simba-3.2` is the streaming-native English model; a non-English voice returns 400. `simba-3.5` is the recommended model: streaming-native, covering 48 languages under one id, English included, routed by `language` like `simba-3.0`; every voice works on it, cloned voices included.
 
 The legacy Simba 1.6 models `simba-english` and `simba-multilingual` are retired from API version `2026-09-21`: naming one returns 400 `model_retired`. Pinning your API version to a date before `2026-09-21` keeps them on their Simba 1.6 training until **2026-11-21**; from then both ids are served by our current models on every API version that can still name them. Migrate to `simba-3.2` (English), `simba-3.0` or `simba-3.5` before then; call GET /v1/audio/models to see the set your workspace can select today.
     
@@ -424,6 +424,104 @@ client.models.list()
 
 <dl>
 <dd>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+## Auth
+<details><summary><code>client.auth.<a href="src/speechify/auth/client.py">create_client_secret</a>(...) -> ClientSecret</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Create a short-lived client secret a browser or mobile app opens a dictation with, so your API key never leaves your server.
+Call it from your backend with an API key holding `audio:all` or `audio:dictation`, then hand `value` to the client.
+A browser offers it as a WebSocket subprotocol beside `speechify`, `new WebSocket(url, ["speechify", value])`, because it cannot set a header on an upgrade; any other client sends `Authorization: Bearer <value>`.
+
+The secret is bound to the workspace, project and key that created it, and to `safety_identifier` when you set one; a dictation it opens is billed and limited exactly as one opened with that key.
+It opens dictations until it expires, which is checked when a dictation opens, so one already open runs to its end.
+It cannot call any other route, create another secret, or be revoked: keep `expires_in_seconds` short.
+A console session may create one too, which is how the playground dictates.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from speechify import Speechify
+from speechify.environment import SpeechifyEnvironment
+
+client = Speechify(
+    token="<token>",
+    environment=SpeechifyEnvironment.DEFAULT,
+)
+
+client.auth.create_client_secret(
+    expires_in_seconds=600,
+    safety_identifier="5f2b9c1e7a4d8f03b6e2c9a1d7f40e85",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**scopes:** `typing.Optional[typing.List[ClientSecretScope]]` — What the secret may do, a subset of the scopes of the key creating it. Defaults to `["audio:dictation"]`.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**expires_in_seconds:** `typing.Optional[int]` — How long the secret opens dictations for, in seconds. Defaults to 600.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**safety_identifier:** `typing.Optional[SafetyIdentifier]` 
+    
+</dd>
+</dl>
 
 <dl>
 <dd>
@@ -2225,6 +2323,254 @@ client.workspaces.get_entitlements()
 
 <dl>
 <dd>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.workspaces.<a href="src/speechify/workspaces/client.py">get_balance</a>() -> WorkspaceBalance</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Where the workspace's money stands, readable with an API key: the
+credit new work can spend (`available_usd`), credit a past-due
+invoice holds back (`held_usd`), the auto-recharge rule that tops
+the balance up, and this calendar month's spend against the
+workspace budget, in the same `monthly_spend`, `monthly_budget`,
+`monthly_budget_status` and `monthly_budget_remaining` fields a
+project reports. Poll it to show a balance in your own app or to warn
+before a `402`; the `workspace.spend_budget.*` webhooks push the
+budget crossings. Every amount is in US dollars, to the
+micro-dollar. To see what the spend went on, by model, project or
+API key, read `GET /v1/workspaces/current/usage`: its default window
+totals to this `monthly_spend`.
+
+Requires an API key granted `billing:read` (or an unrestricted key).
+A key pinned to a project is refused with `403`, as on every
+workspace-level read, and so is a key whose owner may not view the
+workspace's usage. A workspace with no billing account reads a zero
+balance.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from speechify import Speechify
+from speechify.environment import SpeechifyEnvironment
+
+client = Speechify(
+    token="<token>",
+    environment=SpeechifyEnvironment.DEFAULT,
+)
+
+client.workspaces.get_balance()
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.workspaces.<a href="src/speechify/workspaces/client.py">get_usage_report</a>(...) -> WorkspaceUsageReport</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+What the workspace's usage cost over a window, grouped by model,
+project or API key, readable with an API key. Each group carries the
+metered quantity in its product's unit and its cost in US dollars.
+Use it to charge usage back to your own customers or to see what
+moved the bill. The figures are informational: an invoice also
+carries fees, discounts, credits and taxes this report does not.
+
+The window defaults to the calendar month (UTC) to date. For that
+window `total_cost_usd` is the balance read's `monthly_spend`
+(`GET /v1/workspaces/current/balance`) as of `as_of`, the same
+figure the workspace budget is enforced on. For any other window the
+total is the sum of its groups. Every window is priced as it was
+billed, as `monthly_spend` is: usage from before a plan change is
+priced at the rates of the plan it ran on. A window must start at
+least a minute inside the last 100 days; an older `starting_at` is
+refused with `400`. An `ending_at` later than now reads to now.
+
+Each group's cost is its share of the total in proportion to what the
+usage rated at, rounded to the micro-dollar by largest remainder, so
+the groups add up to `total_cost_usd` to the micro-dollar: round a
+sum of them to 6 decimal places to match it exactly. When there is
+nothing to apportion `monthly_spend` by (no usage rated yet, or a
+credit among the groups), each group keeps what it rated at and the
+total is their sum. A group is one `value` for one `product`: the
+same model can appear once for `tts` and once for `calls`.
+
+Figures can be up to a minute old; `as_of` is when they were read.
+Groups are ordered by `value`, the `null` group last, and paginate
+with `cursor` while `has_more` is true. Every page of one walk reads
+the figures and the window its first page read, even after the month
+turns, so the pages add up to the total each carries; a cursor names
+its window by itself, and a `group_by`, `starting_at` or `ending_at`
+sent with it that names another window is refused with `400`. A
+cursor stays usable for at least 15 minutes after `as_of`, after
+which it is refused with `400` and the query must be repeated.
+
+Reading figures that are not cached asks the billing provider once
+for each plan the window ran on, so each workspace may make 12 such
+asks a minute; past that, or when every workspace together reads too
+fast, the request is refused with `429` and a `Retry-After` header.
+Repeating a query within a minute is answered from cache and does not
+count.
+
+Requires an API key granted `billing:read` (or an unrestricted key).
+A key pinned to a project is refused with `403`, as on every
+workspace-level read, and so is a key whose owner may not view the
+workspace's usage.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from speechify import Speechify
+from speechify.environment import SpeechifyEnvironment
+import datetime
+
+client = Speechify(
+    token="<token>",
+    environment=SpeechifyEnvironment.DEFAULT,
+)
+
+client.workspaces.get_usage_report(
+    group_by="model",
+    starting_at=datetime.datetime.fromisoformat("2026-11-01T00:00:00+00:00"),
+    ending_at=datetime.datetime.fromisoformat("2026-11-27T12:00:00+00:00"),
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**group_by:** `GetUsageReportWorkspacesRequestGroupBy` 
+
+What to group usage by: `model` (the model id, such as
+`simba-3.5`), `project_id` (the project's `proj_` id; usage in the
+Default project groups as `null`) or `api_key_id` (the key's `key_`
+id; usage made without an API key, such as from the console,
+groups as `null`).
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**starting_at:** `typing.Optional[datetime.datetime]` 
+
+Start of the window, inclusive, as an RFC 3339 timestamp; a date
+alone (`2026-11-01`) reads as midnight UTC. Defaults to the start of
+the calendar month (UTC) the window ends in. At least a minute
+inside the last 100 days.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**ending_at:** `typing.Optional[datetime.datetime]` 
+
+End of the window, exclusive, in the same form as `starting_at`.
+Defaults to now, and a later value reads to now.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**cursor:** `typing.Optional[str]` — Opaque pagination cursor from a previous response.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**limit:** `typing.Optional[int]` — Max items per page (default 50, max 200).
+    
+</dd>
+</dl>
 
 <dl>
 <dd>

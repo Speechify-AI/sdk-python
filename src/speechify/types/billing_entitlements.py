@@ -101,6 +101,14 @@ class BillingEntitlements(UniversalBaseModel):
     `voice_cloning` entitlement still applies.
     """
 
+    dictation_access: bool = pydantic.Field()
+    """
+    Whether this workspace may open Speechify Dictation sessions
+    (`GET /v1/audio/dictation/ws`). Read-only: the Free, Starter, Pro,
+    Scale and Enterprise plans include it, grandfathered plans do not,
+    and Speechify can override it for a workspace.
+    """
+
     max_manual_top_up_usd: int = pydantic.Field()
     """
     Largest single manual prepaid top-up accepted, in whole US dollars.
