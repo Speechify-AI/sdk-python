@@ -10,5 +10,10 @@ class SpeechifyEnvironment:
         self.base = base
         self.websocket = websocket
 
+    @property
+    def value(self) -> str:
+        """The base URL. Up to 4.x this class was an enum, and callers read its value."""
+        return self.base
+
 
 SpeechifyEnvironment.DEFAULT = SpeechifyEnvironment(base="https://api.speechify.ai", websocket="wss://api.speechify.ai")

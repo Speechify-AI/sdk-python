@@ -7,7 +7,7 @@ license-files = ["LICENSE"]
 [tool.poetry]
 name = "speechify-api"
 version = "5.0.0"
-description = "Official Speechify API SDK"
+description = "No longer supported: call the Speechify HTTP API directly"
 readme = "README.md"
 authors = [
     "Speechify <developers@speechify.ai>"
@@ -22,6 +22,7 @@ keywords = [
 ]
 license = "MIT"
 classifiers = [
+    "Development Status :: 7 - Inactive",
     "Intended Audience :: Developers",
     "Programming Language :: Python",
     "Programming Language :: Python :: 3",

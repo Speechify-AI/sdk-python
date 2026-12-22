@@ -48,6 +48,31 @@ def test_the_environment_names_its_urls_base_and_websocket() -> None:
     assert SpeechifyEnvironment.DEFAULT.websocket == "wss://api.speechify.ai"
 
 
+def test_the_environment_still_has_the_value_it_had_as_an_enum() -> None:
+    assert SpeechifyEnvironment.DEFAULT.value == "https://api.speechify.ai"
+
+
+def test_base_url_moves_every_request() -> None:
+    seen: typing.List[httpx.Request] = []
+    client = Speechify(
+        base_url="http://localhost:8080", token="test-token", httpx_client=httpx.Client(transport=_transport(seen))
+    )
+
+    client.audio.speech(input="Hello", voice_id="geffen_32")
+
+    assert [str(request.url) for request in seen] == ["http://localhost:8080/v1/audio/speech"]
+
+
+def test_a_custom_client_keeps_its_own_timeouts() -> None:
+    seen: typing.List[httpx.Request] = []
+    timeout = httpx.Timeout(connect=15.0, read=30.0, write=31.0, pool=5.0)
+    client = Speechify(token="test-token", httpx_client=httpx.Client(transport=_transport(seen), timeout=timeout))
+
+    client.audio.speech(input="Hello", voice_id="geffen_32")
+
+    assert seen[0].extensions["timeout"] == timeout.as_dict()
+
+
 def test_speech_goes_to_api_speechify_ai() -> None:
     seen: typing.List[httpx.Request] = []
     client = Speechify(token="test-token", httpx_client=httpx.Client(transport=_transport(seen)))
