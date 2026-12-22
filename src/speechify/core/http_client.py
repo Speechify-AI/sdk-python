@@ -456,7 +456,7 @@ class HttpClient:
             if request_options is not None and request_options.get("timeout_in_seconds") is not None
             else self.base_timeout()
         )
-        timeout = _timeout if _timeout is not None else httpx.USE_CLIENT_DEFAULT
+        timeout = _timeout if _timeout is not None else getattr(self.httpx_client, "timeout", httpx.USE_CLIENT_DEFAULT)
 
         json_body, data_body = get_request_body(
             json=json, data=data, request_options=request_options, omit=omit, optional_body=optional_body
@@ -630,7 +630,7 @@ class HttpClient:
             if request_options is not None and request_options.get("timeout_in_seconds") is not None
             else self.base_timeout()
         )
-        timeout = _timeout if _timeout is not None else httpx.USE_CLIENT_DEFAULT
+        timeout = _timeout if _timeout is not None else getattr(self.httpx_client, "timeout", httpx.USE_CLIENT_DEFAULT)
 
         request_files: typing.Optional[RequestFiles] = (
             convert_file_dict_to_httpx_tuples(remove_omit_from_dict(remove_none_from_dict(files), omit))
@@ -768,7 +768,7 @@ class AsyncHttpClient:
             if request_options is not None and request_options.get("timeout_in_seconds") is not None
             else self.base_timeout()
         )
-        timeout = _timeout if _timeout is not None else httpx.USE_CLIENT_DEFAULT
+        timeout = _timeout if _timeout is not None else getattr(self.httpx_client, "timeout", httpx.USE_CLIENT_DEFAULT)
 
         request_files: typing.Optional[RequestFiles] = (
             convert_file_dict_to_httpx_tuples(remove_omit_from_dict(remove_none_from_dict(files), omit))
@@ -945,7 +945,7 @@ class AsyncHttpClient:
             if request_options is not None and request_options.get("timeout_in_seconds") is not None
             else self.base_timeout()
         )
-        timeout = _timeout if _timeout is not None else httpx.USE_CLIENT_DEFAULT
+        timeout = _timeout if _timeout is not None else getattr(self.httpx_client, "timeout", httpx.USE_CLIENT_DEFAULT)
 
         request_files: typing.Optional[RequestFiles] = (
             convert_file_dict_to_httpx_tuples(remove_omit_from_dict(remove_none_from_dict(files), omit))

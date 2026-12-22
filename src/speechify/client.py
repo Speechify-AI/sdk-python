@@ -19,12 +19,19 @@ if typing.TYPE_CHECKING:
     from .workspaces.client import AsyncWorkspacesClient, WorkspacesClient
 
 
+def _environment_at(base_url: str) -> SpeechifyEnvironment:
+    return SpeechifyEnvironment(base=base_url, websocket="ws" + base_url.removeprefix("http"))
+
+
 class Speechify:
     """
     Use this class to access the different functions within the SDK. You can instantiate any number of clients with different configuration that will propagate to these functions.
 
     Parameters
     ----------
+    base_url : typing.Optional[str]
+        The base url to use for requests from the client. Takes precedence over `environment`.
+
     environment : SpeechifyEnvironment
         The environment to use for requests from the client. from .environment import SpeechifyEnvironment
 
@@ -73,6 +80,7 @@ class Speechify:
     def __init__(
         self,
         *,
+        base_url: typing.Optional[str] = None,
         environment: SpeechifyEnvironment = SpeechifyEnvironment.DEFAULT,
         version: typing.Optional[str] = "2026-09-30",
         token: typing.Optional[typing.Union[str, typing.Callable[[], str]]] = None,
@@ -89,7 +97,7 @@ class Speechify:
         _defaulted_max_retries = max_retries if max_retries is not None else 2
         token = token if token is not None else os.getenv("SPEECHIFY_API_KEY")
         self._client_wrapper = SyncClientWrapper(
-            environment=environment,
+            environment=environment if base_url is None else _environment_at(base_url),
             version=version,
             token=token,
             headers=headers,
@@ -184,6 +192,9 @@ class AsyncSpeechify:
 
     Parameters
     ----------
+    base_url : typing.Optional[str]
+        The base url to use for requests from the client. Takes precedence over `environment`.
+
     environment : SpeechifyEnvironment
         The environment to use for requests from the client. from .environment import SpeechifyEnvironment
 
@@ -235,6 +246,7 @@ class AsyncSpeechify:
     def __init__(
         self,
         *,
+        base_url: typing.Optional[str] = None,
         environment: SpeechifyEnvironment = SpeechifyEnvironment.DEFAULT,
         version: typing.Optional[str] = "2026-09-30",
         token: typing.Optional[typing.Union[str, typing.Callable[[], str]]] = None,
@@ -252,7 +264,7 @@ class AsyncSpeechify:
         _defaulted_max_retries = max_retries if max_retries is not None else 2
         token = token if token is not None else os.getenv("SPEECHIFY_API_KEY")
         self._client_wrapper = AsyncClientWrapper(
-            environment=environment,
+            environment=environment if base_url is None else _environment_at(base_url),
             version=version,
             token=token,
             headers=headers,
